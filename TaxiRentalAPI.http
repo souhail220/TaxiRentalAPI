@@ -1,0 +1,6 @@
+@TaxiRentalAPI_HostAddress = http://localhost:5186
+
+GET {{TaxiRentalAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
