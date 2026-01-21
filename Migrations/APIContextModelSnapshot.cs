@@ -9,7 +9,7 @@ using TaxiRentalAPI.DataContext;
 
 namespace TaxiRentalAPI.Migrations
 {
-    [DbContext(typeof(APIContext))]
+    [DbContext(typeof(DBContext))]
     partial class APIContextModelSnapshot : ModelSnapshot
     {
         protected override void BuildModel(ModelBuilder modelBuilder)

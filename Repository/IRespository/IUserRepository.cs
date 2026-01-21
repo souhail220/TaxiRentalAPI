@@ -11,5 +11,7 @@ namespace TaxiRentalAPI.Repository.IRespository
         Task<Role?> GetRole(RoleName roleName);
         Task<LoginResponse> Login(LoginRequest loginRequest);
         Task<RegisterResponse> Register(UserCreate registrationRequest);
+        Task<List<UserDTO>> GetUsers();
+        Task<UserDTO?> GetUserById(long id);
     }
 }

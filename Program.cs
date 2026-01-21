@@ -18,7 +18,7 @@ namespace TaxiRentalAPI
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            builder.Services.AddDbContext<APIContext>(opt => opt.UseNpgsql(
+            builder.Services.AddDbContext<DBContext>(opt => opt.UseNpgsql(
                 builder.Configuration.GetConnectionString("DefaultConnection")
                 )
             );

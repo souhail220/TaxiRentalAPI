@@ -5,9 +5,9 @@ using TaxiRentalAPI.DTO;
 
 namespace TaxiRentalAPI.DataContext
 {
-    public class APIContext : DbContext
+    public class DBContext : DbContext
     {
-        public APIContext(DbContextOptions<APIContext> options) : base(options){}
+        public DBContext(DbContextOptions<DBContext> options) : base(options){}
 
         public DbSet<User> Users { get; set; }
         public DbSet<Role> Roles { get; set; }

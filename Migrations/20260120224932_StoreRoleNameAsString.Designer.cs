@@ -10,7 +10,7 @@ using TaxiRentalAPI.DataContext;
 
 namespace TaxiRentalAPI.Migrations
 {
-    [DbContext(typeof(APIContext))]
+    [DbContext(typeof(DBContext))]
     [Migration("20260120224932_StoreRoleNameAsString")]
     partial class StoreRoleNameAsString
     {

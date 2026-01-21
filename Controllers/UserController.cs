@@ -1,8 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using TaxiRentalAPI.DataContext;
 using TaxiRentalAPI.DTO.UserData;
 using TaxiRentalAPI.Models;
-using Microsoft.EntityFrameworkCore;
 using TaxiRentalAPI.Repository.IRespository;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
@@ -14,13 +12,11 @@ namespace TaxiRentalAPI.Controllers
     [ApiController]
     public class UserController : ControllerBase
     {
-        private readonly APIContext context;
         private readonly IUserRepository userRepository;
         private APIResponse _APIResponse;
 
-        public UserController(APIContext context, IUserRepository userRepository)
+        public UserController(IUserRepository userRepository)
         {
-            this.context = context;
             this.userRepository = userRepository;
             _APIResponse = new();
         }
@@ -72,15 +68,21 @@ namespace TaxiRentalAPI.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-        public IActionResult GetUsers()
+        public async Task<IActionResult> GetUsers()
         {
-            List<User> users = context.Users
-                .Include(u => u.UserRole)
-                .ToList();
-
-            if (users.Count == 0)
-                return NotFound("No users found.");
-            return Ok(users);
+            List<UserDTO> users = await userRepository.GetUsers();
+            if(users.Count == 0)
+            {
+                _APIResponse.ErrorMessage.Add("No users found.");
+                _APIResponse.IsSuccess = false;
+                _APIResponse.StatusCode = System.Net.HttpStatusCode.NotFound;
+                return NotFound(_APIResponse);
+            }
+            
+            _APIResponse.Result = users;
+            _APIResponse.IsSuccess = true;
+            _APIResponse.StatusCode = System.Net.HttpStatusCode.OK;
+            return Ok(_APIResponse);
         }
 
         [HttpGet("users/{id}")]
@@ -89,11 +91,20 @@ namespace TaxiRentalAPI.Controllers
         [ProducesResponseType(typeof(User), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(string), StatusCodes.Status401Unauthorized)]
-        public IActionResult GetUser(long id)
+        public async Task<IActionResult> GetUser(long id)
         {
-            var user = context.Users.Find(id);
-            if (user == null)
-                return NotFound($"User with ID {id} not found.");
+            UserDTO? user = await userRepository.GetUserById(id);
+            if(user == null)
+            {
+                _APIResponse.ErrorMessage.Add($"User with {id} not found.");
+                _APIResponse.IsSuccess = false;
+                _APIResponse.StatusCode = System.Net.HttpStatusCode.NotFound;
+                return NotFound(_APIResponse);
+            }
+
+            _APIResponse.Result = user;
+            _APIResponse.IsSuccess = true;
+            _APIResponse.StatusCode = System.Net.HttpStatusCode.OK;
             return Ok(user);
         }
     }

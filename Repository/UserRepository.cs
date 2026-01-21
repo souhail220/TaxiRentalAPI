@@ -14,11 +14,11 @@ namespace TaxiRentalAPI.Repository
 {
     public class UserRepository : IUserRepository
     {
-        private readonly APIContext context;
+        private readonly DBContext context;
         private readonly IMapper mapper;
         private string? secretKey;
 
-        public UserRepository(APIContext context, IMapper mapper, IConfiguration configuration)
+        public UserRepository(DBContext context, IMapper mapper, IConfiguration configuration)
         {
             this.context = context;
             this.mapper = mapper;
@@ -170,6 +170,26 @@ namespace TaxiRentalAPI.Repository
                 User = mapper.Map<UserDTO>(userEntity),
                 Message = "User registered successfully."
             };
+        }
+
+        public async Task<List<UserDTO>> GetUsers()
+        {
+            List<User> users = await context.Users
+                .Include(u => u.UserRole)
+                .ToListAsync();
+
+            List<UserDTO> usersDTO = mapper.Map<List<UserDTO>>(users);
+
+            return usersDTO;
+        }
+
+        public async Task<UserDTO?> GetUserById(long id)
+        {
+            var user = await context.Users.FindAsync(id);
+
+            UserDTO userDTO = mapper.Map<UserDTO>(user);
+            
+            return userDTO;
         }
     }
 }
