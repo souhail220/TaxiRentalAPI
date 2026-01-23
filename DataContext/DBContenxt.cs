@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using TaxiRentalAPI.Models.CarModels;
 using TaxiRentalAPI.DTO;
+using TaxiRentalAPI.Models.BookingModels;
 
 namespace TaxiRentalAPI.DataContext
 {
@@ -13,8 +14,18 @@ namespace TaxiRentalAPI.DataContext
         public DbSet<Role> Roles { get; set; }
         public DbSet<Car> Cars { get; set; }
         public DbSet<CarModel> CarModels { get; set; }
+        public DbSet<Booking> bookings { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            ConfigureUser(modelBuilder);
+            ConfigureRole(modelBuilder);
+            ConfigureCar(modelBuilder);
+            ConfigureCarModel(modelBuilder);
+            ConfigureBookingModel(modelBuilder);
+        }
+
+        private void ConfigureUser(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<User>()
                 .HasIndex(u => u.Email)
@@ -23,7 +34,10 @@ namespace TaxiRentalAPI.DataContext
             modelBuilder.Entity<User>()
                 .HasIndex(u => u.Username)
                 .IsUnique();
+        }
 
+        private void ConfigureRole(ModelBuilder modelBuilder)
+        {
             modelBuilder.Entity<Role>()
                 .Property(u => u.RoleName)
                 .HasConversion<string>();
@@ -34,11 +48,57 @@ namespace TaxiRentalAPI.DataContext
                 new Role { RoleId = 2, RoleName = RoleName.Customer },
                 new Role { RoleId = 3, RoleName = RoleName.Owner }
             );
+        }
 
+        private void ConfigureCar(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<Car>()
+                .HasIndex(c => c.LicensePlate)
+                .IsUnique();
+
+            modelBuilder.Entity<Car>()
+                .HasOne(c => c.Owner)
+                .WithMany()
+                .HasForeignKey(c => c.OwnerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Car>()
+                .HasOne(c => c.Model)
+                .WithMany()
+                .HasForeignKey(c => c.ModelId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Car>()
+                .HasMany(c => c.Bookings)
+                .WithOne(b => b.Car)
+                .HasForeignKey(b => b.Id);
+        }
+
+        private void ConfigureCarModel(ModelBuilder modelBuilder)
+        {
             modelBuilder.Entity<CarModel>()
                 .HasIndex(u => u.Name)
                 .IsUnique();
         }
 
+        private void ConfigureBookingModel(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<Booking>()
+                .Property(u => u.Status)
+                .HasConversion<string>();
+
+            modelBuilder.Entity<Booking>(entity =>
+            {
+                entity.HasOne(b => b.Car)
+                      .WithMany(c => c.Bookings)
+                      .HasForeignKey(b => b.CarId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(b => b.User)
+                        .WithMany()
+                        .HasForeignKey(b => b.UserId)
+                        .OnDelete(DeleteBehavior.Restrict);
+            });
+        }
     }
 }
