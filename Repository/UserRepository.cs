@@ -85,15 +85,6 @@ namespace TaxiRentalAPI.Repository
                     ErrorMessage = "Email or Password is Incorrect."
                 };
             }
-            // For Testing only
-            else if (user.IsVerified)
-            {
-                return new LoginResponse()
-                {
-                    ErrorMessage = "This account is not activated"
-                };
-            }
-
 
             if (secretKey == null)
             {
@@ -190,6 +181,28 @@ namespace TaxiRentalAPI.Repository
             UserDTO userDTO = mapper.Map<UserDTO>(user);
             
             return userDTO;
+        }
+
+        public async Task<UserDTO?> UpdateUserProfile(long id, UserDTO userDTO)
+        {
+            User? user = await context.Users
+                .FirstOrDefaultAsync(u => u.UserId == id);
+            if (user == null)
+                return null;
+
+            // Update only the allowed properties
+            user.Email = userDTO.Email;
+            user.Username = userDTO.Username;
+            user.phoneNumber = userDTO.phoneNumber;
+            user.city = userDTO.city;
+
+            if (!user.IsVerified)
+            {
+                user.IsVerified = true;
+            }
+            context.Users.Update(user);
+            await context.SaveChangesAsync();
+            return mapper.Map<UserDTO>(userDTO);
         }
     }
 }

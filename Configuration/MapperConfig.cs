@@ -10,6 +10,8 @@ namespace TaxiRentalAPI.Configuration
         {
             CreateMap<UserCreate, User>();
             CreateMap<User, UserDTO>();
+
+            CreateMap<User, UserDTO>().ReverseMap();
         }
     }
 }

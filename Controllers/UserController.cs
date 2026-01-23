@@ -24,7 +24,7 @@ namespace TaxiRentalAPI.Controllers
         // CRUD
 
         [HttpPost("login")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(APIResponse), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public IActionResult Login([FromBody] LoginRequest userLogin)
         {
@@ -60,7 +60,7 @@ namespace TaxiRentalAPI.Controllers
             _APIResponse.Result = response;
             _APIResponse.IsSuccess = true;
             _APIResponse.StatusCode = System.Net.HttpStatusCode.Created;
-            return Ok(_APIResponse);
+            return Created($"api/v1.0/UserAuth/users/{response.User}", _APIResponse);
         }
 
         [HttpGet("users")]
@@ -105,7 +105,30 @@ namespace TaxiRentalAPI.Controllers
             _APIResponse.Result = user;
             _APIResponse.IsSuccess = true;
             _APIResponse.StatusCode = System.Net.HttpStatusCode.OK;
-            return Ok(user);
+            return Ok(_APIResponse);
+        }
+
+        [HttpPut("users/{id}")]
+        [Authorize]
+        [Produces("application/json")]
+        [ProducesResponseType(typeof(User), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(string), StatusCodes.Status401Unauthorized)]
+        public async Task<IActionResult> UpdateProfile(long id, UserDTO user)
+        {
+            UserDTO? updatedUser = await userRepository.UpdateUserProfile(id, user);
+            if(updatedUser == null)
+            {
+                _APIResponse.ErrorMessage.Add($"User with {user.UserId} not found.");
+                _APIResponse.IsSuccess = false;
+                _APIResponse.StatusCode = System.Net.HttpStatusCode.NotFound;
+                return NotFound(_APIResponse);
+            }
+
+            _APIResponse.Result = updatedUser;
+            _APIResponse.IsSuccess = true;
+            _APIResponse.StatusCode = System.Net.HttpStatusCode.OK;
+            return Ok(_APIResponse);
         }
     }
 }
