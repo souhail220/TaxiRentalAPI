@@ -58,7 +58,7 @@ namespace TaxiRentalAPI.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("bookings");
+                    b.ToTable("bookings", (string)null);
                 });
 
             modelBuilder.Entity("TaxiRentalAPI.Models.CarModels.Car", b =>
@@ -79,13 +79,10 @@ namespace TaxiRentalAPI.Migrations
                     b.Property<int>("ModelId")
                         .HasColumnType("integer");
 
-                    b.Property<long>("OwnerId")
-                        .HasColumnType("bigint");
-
                     b.Property<decimal>("PricePerDay")
                         .HasColumnType("numeric");
 
-                    b.Property<long?>("UserId")
+                    b.Property<long>("UserId")
                         .HasColumnType("bigint");
 
                     b.Property<int>("Year")
@@ -98,11 +95,9 @@ namespace TaxiRentalAPI.Migrations
 
                     b.HasIndex("ModelId");
 
-                    b.HasIndex("OwnerId");
-
                     b.HasIndex("UserId");
 
-                    b.ToTable("Cars");
+                    b.ToTable("Cars", (string)null);
                 });
 
             modelBuilder.Entity("TaxiRentalAPI.Models.CarModels.CarModel", b =>
@@ -126,7 +121,59 @@ namespace TaxiRentalAPI.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("CarModels");
+                    b.ToTable("CarModels", (string)null);
+                });
+
+            modelBuilder.Entity("TaxiRentalAPI.Models.CarModels.CarRegion", b =>
+                {
+                    b.Property<long>("CarId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("RegionId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("CarId", "RegionId");
+
+                    b.HasIndex("RegionId");
+
+                    b.ToTable("CarRegions", (string)null);
+                });
+
+            modelBuilder.Entity("TaxiRentalAPI.Models.CarModels.Region", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Regions", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1L,
+                            Name = "Downtown"
+                        },
+                        new
+                        {
+                            Id = 2L,
+                            Name = "Airport"
+                        },
+                        new
+                        {
+                            Id = 3L,
+                            Name = "Suburbs"
+                        });
                 });
 
             modelBuilder.Entity("TaxiRentalAPI.Models.Role", b =>
@@ -143,7 +190,7 @@ namespace TaxiRentalAPI.Migrations
 
                     b.HasKey("RoleId");
 
-                    b.ToTable("Roles");
+                    b.ToTable("Roles", (string)null);
 
                     b.HasData(
                         new
@@ -205,7 +252,7 @@ namespace TaxiRentalAPI.Migrations
                     b.HasIndex("Username")
                         .IsUnique();
 
-                    b.ToTable("Users");
+                    b.ToTable("Users", (string)null);
                 });
 
             modelBuilder.Entity("TaxiRentalAPI.Models.BookingModels.Booking", b =>
@@ -235,19 +282,34 @@ namespace TaxiRentalAPI.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("TaxiRentalAPI.Models.User", "Owner")
+                    b.HasOne("TaxiRentalAPI.Models.User", "User")
                         .WithMany()
-                        .HasForeignKey("OwnerId")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("TaxiRentalAPI.Models.User", null)
-                        .WithMany("OwnedCars")
-                        .HasForeignKey("UserId");
-
                     b.Navigation("Model");
 
-                    b.Navigation("Owner");
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("TaxiRentalAPI.Models.CarModels.CarRegion", b =>
+                {
+                    b.HasOne("TaxiRentalAPI.Models.CarModels.Car", "Car")
+                        .WithMany("CarRegions")
+                        .HasForeignKey("CarId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TaxiRentalAPI.Models.CarModels.Region", "Region")
+                        .WithMany("CarRegions")
+                        .HasForeignKey("RegionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Car");
+
+                    b.Navigation("Region");
                 });
 
             modelBuilder.Entity("TaxiRentalAPI.Models.User", b =>
@@ -264,6 +326,13 @@ namespace TaxiRentalAPI.Migrations
             modelBuilder.Entity("TaxiRentalAPI.Models.CarModels.Car", b =>
                 {
                     b.Navigation("Bookings");
+
+                    b.Navigation("CarRegions");
+                });
+
+            modelBuilder.Entity("TaxiRentalAPI.Models.CarModels.Region", b =>
+                {
+                    b.Navigation("CarRegions");
                 });
 
             modelBuilder.Entity("TaxiRentalAPI.Models.User", b =>

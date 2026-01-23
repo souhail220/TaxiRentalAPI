@@ -13,6 +13,8 @@ namespace TaxiRentalAPI.DataContext
         public DbSet<User> Users { get; set; }
         public DbSet<Role> Roles { get; set; }
         public DbSet<Car> Cars { get; set; }
+        public DbSet<Region> Regions { get; set; }
+        public DbSet<CarRegion> CarRegions { get; set; }
         public DbSet<CarModel> CarModels { get; set; }
         public DbSet<Booking> bookings { get; set; }
 
@@ -21,6 +23,7 @@ namespace TaxiRentalAPI.DataContext
             ConfigureUser(modelBuilder);
             ConfigureRole(modelBuilder);
             ConfigureCar(modelBuilder);
+            ConfigureRegion(modelBuilder);
             ConfigureCarModel(modelBuilder);
             ConfigureBookingModel(modelBuilder);
         }
@@ -57,9 +60,9 @@ namespace TaxiRentalAPI.DataContext
                 .IsUnique();
 
             modelBuilder.Entity<Car>()
-                .HasOne(c => c.Owner)
+                .HasOne(c => c.User)
                 .WithMany()
-                .HasForeignKey(c => c.OwnerId)
+                .HasForeignKey(c => c.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Car>()
@@ -72,6 +75,32 @@ namespace TaxiRentalAPI.DataContext
                 .HasMany(c => c.Bookings)
                 .WithOne(b => b.Car)
                 .HasForeignKey(b => b.Id);
+        }
+
+        private void ConfigureRegion(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<Region>()
+                .HasIndex(r => r.Name)
+                .IsUnique();
+
+            modelBuilder.Entity<CarRegion>()
+                .HasKey(cr => new { cr.CarId, cr.RegionId });
+
+            modelBuilder.Entity<CarRegion>()
+                .HasOne(cr => cr.Car)
+                .WithMany(cr => cr.CarRegions)
+                .HasForeignKey(cr => cr.CarId);
+
+            modelBuilder.Entity<CarRegion>()
+                .HasOne(cr => cr.Region)
+                .WithMany(cr => cr.CarRegions)
+                .HasForeignKey(cr => cr.RegionId);
+
+            modelBuilder.Entity<Region>().HasData(
+                new Region { Id = 1, Name = "Downtown" },
+                new Region { Id = 2, Name = "Airport" },
+                new Region { Id = 3, Name = "Suburbs" }
+            );
         }
 
         private void ConfigureCarModel(ModelBuilder modelBuilder)
