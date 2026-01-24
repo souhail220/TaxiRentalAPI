@@ -12,8 +12,8 @@ using TaxiRentalAPI.DataContext;
 namespace TaxiRentalAPI.Migrations
 {
     [DbContext(typeof(DBContext))]
-    [Migration("20260123215601_UpdatedCar-UserId-ColumnName")]
-    partial class UpdatedCarUserIdColumnName
+    [Migration("20260124115811_FixCarUserRelationship")]
+    partial class FixCarUserRelationship
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -88,9 +88,6 @@ namespace TaxiRentalAPI.Migrations
                     b.Property<long>("UserId")
                         .HasColumnType("bigint");
 
-                    b.Property<long?>("UserId1")
-                        .HasColumnType("bigint");
-
                     b.Property<int>("Year")
                         .HasColumnType("integer");
 
@@ -102,8 +99,6 @@ namespace TaxiRentalAPI.Migrations
                     b.HasIndex("ModelId");
 
                     b.HasIndex("UserId");
-
-                    b.HasIndex("UserId1");
 
                     b.ToTable("Cars");
                 });
@@ -170,17 +165,17 @@ namespace TaxiRentalAPI.Migrations
                         new
                         {
                             Id = 1L,
-                            Name = "Downtown"
+                            Name = "Tunis"
                         },
                         new
                         {
                             Id = 2L,
-                            Name = "Airport"
+                            Name = "Grand Tunis"
                         },
                         new
                         {
                             Id = 3L,
-                            Name = "Suburbs"
+                            Name = "Sousse"
                         });
                 });
 
@@ -291,14 +286,10 @@ namespace TaxiRentalAPI.Migrations
                         .IsRequired();
 
                     b.HasOne("TaxiRentalAPI.Models.User", "User")
-                        .WithMany()
+                        .WithMany("OwnedCars")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
-
-                    b.HasOne("TaxiRentalAPI.Models.User", null)
-                        .WithMany("OwnedCars")
-                        .HasForeignKey("UserId1");
 
                     b.Navigation("Model");
 
@@ -329,7 +320,7 @@ namespace TaxiRentalAPI.Migrations
                     b.HasOne("TaxiRentalAPI.Models.Role", "UserRole")
                         .WithMany()
                         .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("UserRole");

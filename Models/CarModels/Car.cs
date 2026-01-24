@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 using TaxiRentalAPI.Models.BookingModels;
+using TaxiRentalAPI.Models;
 
 namespace TaxiRentalAPI.Models.CarModels
 {

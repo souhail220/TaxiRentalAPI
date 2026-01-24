@@ -37,6 +37,18 @@ namespace TaxiRentalAPI.DataContext
             modelBuilder.Entity<User>()
                 .HasIndex(u => u.Username)
                 .IsUnique();
+
+            modelBuilder.Entity<User>()
+                .HasOne(u => u.UserRole)
+                .WithMany()
+                .HasForeignKey(u => u.RoleId)
+        .       OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<User>()
+                .HasMany(u => u.OwnedCars)
+                .WithOne(c => c.User)
+                .HasForeignKey(c => c.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
 
         private void ConfigureRole(ModelBuilder modelBuilder)
@@ -61,7 +73,7 @@ namespace TaxiRentalAPI.DataContext
 
             modelBuilder.Entity<Car>()
                 .HasOne(c => c.User)
-                .WithMany()
+                .WithMany(u => u.OwnedCars)
                 .HasForeignKey(c => c.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
 
@@ -74,7 +86,7 @@ namespace TaxiRentalAPI.DataContext
             modelBuilder.Entity<Car>()
                 .HasMany(c => c.Bookings)
                 .WithOne(b => b.Car)
-                .HasForeignKey(b => b.Id);
+                .HasForeignKey(b => b.CarId);
         }
 
         private void ConfigureRegion(ModelBuilder modelBuilder)
@@ -93,13 +105,13 @@ namespace TaxiRentalAPI.DataContext
 
             modelBuilder.Entity<CarRegion>()
                 .HasOne(cr => cr.Region)
-                .WithMany(cr => cr.CarRegions)
+                .WithMany()
                 .HasForeignKey(cr => cr.RegionId);
 
             modelBuilder.Entity<Region>().HasData(
-                new Region { Id = 1, Name = "Downtown" },
-                new Region { Id = 2, Name = "Airport" },
-                new Region { Id = 3, Name = "Suburbs" }
+                new Region { Id = 1, Name = "Tunis" },
+                new Region { Id = 2, Name = "Grand Tunis" },
+                new Region { Id = 3, Name = "Sousse" }
             );
         }
 

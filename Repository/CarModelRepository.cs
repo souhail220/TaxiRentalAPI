@@ -30,6 +30,12 @@ namespace TaxiRentalAPI.Repository
                 .FirstOrDefault(cm => cm.Name.ToLower() == name.ToLower());
         }
 
+        public CarModel? GetCarModelById(long id)
+        {
+            return context.CarModels
+                .FirstOrDefault(cm => cm.Id == id);
+        }
+
         public ICollection<CarModel> GetCarModels(int pageNumber, int pageSize)
         {
             return context.CarModels

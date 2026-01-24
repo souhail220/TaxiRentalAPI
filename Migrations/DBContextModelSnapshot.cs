@@ -58,7 +58,7 @@ namespace TaxiRentalAPI.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("bookings", (string)null);
+                    b.ToTable("bookings");
                 });
 
             modelBuilder.Entity("TaxiRentalAPI.Models.CarModels.Car", b =>
@@ -97,7 +97,7 @@ namespace TaxiRentalAPI.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Cars", (string)null);
+                    b.ToTable("Cars");
                 });
 
             modelBuilder.Entity("TaxiRentalAPI.Models.CarModels.CarModel", b =>
@@ -121,7 +121,7 @@ namespace TaxiRentalAPI.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("CarModels", (string)null);
+                    b.ToTable("CarModels");
                 });
 
             modelBuilder.Entity("TaxiRentalAPI.Models.CarModels.CarRegion", b =>
@@ -136,7 +136,7 @@ namespace TaxiRentalAPI.Migrations
 
                     b.HasIndex("RegionId");
 
-                    b.ToTable("CarRegions", (string)null);
+                    b.ToTable("CarRegions");
                 });
 
             modelBuilder.Entity("TaxiRentalAPI.Models.CarModels.Region", b =>
@@ -156,23 +156,23 @@ namespace TaxiRentalAPI.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("Regions", (string)null);
+                    b.ToTable("Regions");
 
                     b.HasData(
                         new
                         {
                             Id = 1L,
-                            Name = "Downtown"
+                            Name = "Tunis"
                         },
                         new
                         {
                             Id = 2L,
-                            Name = "Airport"
+                            Name = "Grand Tunis"
                         },
                         new
                         {
                             Id = 3L,
-                            Name = "Suburbs"
+                            Name = "Sousse"
                         });
                 });
 
@@ -190,7 +190,7 @@ namespace TaxiRentalAPI.Migrations
 
                     b.HasKey("RoleId");
 
-                    b.ToTable("Roles", (string)null);
+                    b.ToTable("Roles");
 
                     b.HasData(
                         new
@@ -252,7 +252,7 @@ namespace TaxiRentalAPI.Migrations
                     b.HasIndex("Username")
                         .IsUnique();
 
-                    b.ToTable("Users", (string)null);
+                    b.ToTable("Users");
                 });
 
             modelBuilder.Entity("TaxiRentalAPI.Models.BookingModels.Booking", b =>
@@ -283,7 +283,7 @@ namespace TaxiRentalAPI.Migrations
                         .IsRequired();
 
                     b.HasOne("TaxiRentalAPI.Models.User", "User")
-                        .WithMany()
+                        .WithMany("OwnedCars")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -317,7 +317,7 @@ namespace TaxiRentalAPI.Migrations
                     b.HasOne("TaxiRentalAPI.Models.Role", "UserRole")
                         .WithMany()
                         .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("UserRole");

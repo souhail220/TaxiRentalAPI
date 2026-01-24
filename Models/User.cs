@@ -1,5 +1,4 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using System.Diagnostics.CodeAnalysis;
 using TaxiRentalAPI.Models.CarModels;
 
 namespace TaxiRentalAPI.Models
@@ -7,7 +6,7 @@ namespace TaxiRentalAPI.Models
     public class User
     {
         [Key]
-        public required long UserId { get; set; }
+        public long UserId { get; set; }
 
         [EmailAddress]
         public required string Email { get; set; }

@@ -1,4 +1,5 @@
 ﻿using Asp.Versioning;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TaxiRentalAPI.Models;
 using TaxiRentalAPI.Models.CarModels;
@@ -84,6 +85,7 @@ namespace TaxiRentalAPI.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles=("Admin"))]
         [ProducesResponseType(typeof(APIResponse), StatusCodes.Status201Created)]
         [ProducesResponseType(typeof(APIResponse), StatusCodes.Status400BadRequest)]
         public IActionResult CreateCarModel(CarModel model)
